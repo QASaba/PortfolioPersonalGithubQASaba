@@ -1,0 +1,60 @@
+name: CI - Static Landing Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-static-site:
+    name: Validate HTML and CSS
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install validation tools
+        run: |
+          npm install --no-save html-validate stylelint stylelint-config-standard
+
+      - name: Create temporary html-validate config
+        run: |
+          cat > .htmlvalidate.json <<'EOF'
+          {
+            "extends": [
+              "html-validate:recommended"
+            ],
+            "rules": {
+              "void-style": "off"
+            }
+          }
+          EOF
+
+      - name: Create temporary stylelint config
+        run: |
+          cat > .stylelintrc.json <<'EOF'
+          {
+            "extends": [
+              "stylelint-config-standard"
+            ]
+          }
+          EOF
+
+      - name: Validate HTML
+        run: npx html-validate index.html
+
+      - name: Lint CSS
+        run: npx stylelint styles.css
+
+      - name: Basic static analysis summary
+        run: |
+          echo "HTML and CSS checks completed successfully."
+          echo "This pipeline helps detect structural and maintainability issues early."
